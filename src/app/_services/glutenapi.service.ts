@@ -1,12 +1,14 @@
-import { Injectable } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { TopicGroup, GMapsPin, IpAddressData, PinSummary, PinTopicDetailDTO, GroupData, PinHighlight, PinExtraDTO, CityDTO } from "../_model/model";
 import { catchError } from 'rxjs';
-import { Observable, of } from 'rxjs';
+import { EMPTY, Observable, of } from 'rxjs';
 import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class GlutenApiService {
+    private document = inject(DOCUMENT);
 
     httpOptions = {
         headers: new HttpHeaders({})//'Content-Type': 'application/json'
@@ -121,6 +123,11 @@ export class GlutenApiService {
 
     // Log errors to the database
     postLog(message: any): Observable<any> {
+        const userAgent = this.document.defaultView?.navigator.userAgent ?? '';
+        if (/googlebot/i.test(userAgent)) {
+            return EMPTY;
+        }
+
         return this.http.post(this.baseUrl + "/api/Log", JSON.stringify({ message }), this.httpOptionsPost);
     }
 
