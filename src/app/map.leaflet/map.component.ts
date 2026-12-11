@@ -198,13 +198,13 @@ export class MapLeafletComponent implements OnInit, AfterViewInit, OnDestroy {
   loadPinDetails(pinId: number) {
     this.pinDetailsLoading = true;
     if (Number.isNaN(pinId)) return;
-    this.apiService.getPinDetails(pinId, "English").subscribe(data => {
+    this.apiService.getPinDetailsProtobuf(pinId, "English").subscribe(data => {
 
       if (!(data[0].country in this.pinCache)) {
         // key does not exist
         this.pendingCountries.push(data[0].country);
         this.loadingData = true;
-        this.apiService.getPins(data[0].country).subscribe(pinsData => {
+        this.apiService.getPinsProtobuf(data[0].country).subscribe(pinsData => {
           this.loadingData = false;
           this.pinCache[data[0].country] = pinsData;
           const index = this.pendingCountries.indexOf(data[0].country, 0);
@@ -415,7 +415,7 @@ export class MapLeafletComponent implements OnInit, AfterViewInit, OnDestroy {
           // key does not exist
           this.pendingCountries.push(value);
           this.loadingData = true;
-          requests.push(this.apiService.getPins(value).pipe(
+          requests.push(this.apiService.getPinsProtobuf(value).pipe(
             tap(data => {
               this.pinCache[value] = data;
               const index = this.pendingCountries.indexOf(value, 0);
@@ -713,7 +713,7 @@ export class MapLeafletComponent implements OnInit, AfterViewInit, OnDestroy {
         if (!this.shouldLoadPinDetailsFor(countryName)) continue;
 
         this.pinListLoading = true;
-        this.apiService.getPinDetailsCountry(countryName).subscribe(data => {
+        this.apiService.getPinDetailsCountryProtobuf(countryName).subscribe(data => {
 
           this.pinListLoading = false;
           let countryPinList = this.pinCache[countryName];

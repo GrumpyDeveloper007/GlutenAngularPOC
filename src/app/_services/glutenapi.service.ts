@@ -2,9 +2,10 @@ import { DOCUMENT } from '@angular/common';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { TopicGroup, GMapsPin, IpAddressData, PinSummary, PinTopicDetailDTO, GroupData, PinHighlight, PinExtraDTO, CityDTO } from "../_model/model";
-import { catchError } from 'rxjs';
+import { catchError, map } from 'rxjs';
 import { EMPTY, Observable, of } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { decodePinDetailsProtobuf, decodePinsProtobuf } from './pin-protobuf';
 
 @Injectable({ providedIn: 'root' })
 export class GlutenApiService {
@@ -72,6 +73,17 @@ export class GlutenApiService {
             .pipe(catchError(this.handleErrorServerLog<TopicGroup[]>(`getPin id=${country}`)));
     }
 
+    getPinsProtobuf(country: string): Observable<TopicGroup[]> {
+        return this.http.get(this.baseUrl + "/api/PinProtoBuf?country=" + encodeURIComponent(country), {
+            ...this.httpOptions,
+            responseType: 'arraybuffer'
+        })
+            .pipe(
+                map(decodePinsProtobuf),
+                catchError(this.handleErrorServerLog<TopicGroup[]>(`getPinsProtobuf id=${country}`))
+            );
+    }
+
     // Returns top interesting pins for a city
     getCity(cityName: string): Observable<CityDTO> {
         return this.http.get<CityDTO>(this.baseUrl + "/api/city?city=" + encodeURIComponent(cityName), this.httpOptions)
@@ -90,10 +102,32 @@ export class GlutenApiService {
             .pipe(catchError(this.handleErrorServerLog<PinTopicDetailDTO[]>(`getPinDetails pinId=${pinId},language=${language}`)));
     }
 
+    getPinDetailsProtobuf(pinId: number, language: string): Observable<PinTopicDetailDTO[]> {
+        return this.http.get(this.baseUrl + "/api/PinDetailProtoBuf?pinid=" + pinId + "&language=" + encodeURIComponent(language), {
+            ...this.httpOptions,
+            responseType: 'arraybuffer'
+        })
+            .pipe(
+                map(decodePinDetailsProtobuf),
+                catchError(this.handleErrorServerLog<PinTopicDetailDTO[]>(`getPinDetailsProtobuf pinId=${pinId},language=${language}`))
+            );
+    }
+
     // Returns details needed for the list view
     getPinDetailsCountry(country: string): Observable<PinTopicDetailDTO[]> {
         return this.http.get<PinTopicDetailDTO[]>(this.baseUrl + "/api/PinDetail?country=" + encodeURIComponent(country), this.httpOptions)
             .pipe(catchError(this.handleErrorServerLog<PinTopicDetailDTO[]>(`getPinDetails id=${country}`)));
+    }
+
+    getPinDetailsCountryProtobuf(country: string): Observable<PinTopicDetailDTO[]> {
+        return this.http.get(this.baseUrl + "/api/PinDetailProtoBuf?country=" + encodeURIComponent(country), {
+            ...this.httpOptions,
+            responseType: 'arraybuffer'
+        })
+            .pipe(
+                map(decodePinDetailsProtobuf),
+                catchError(this.handleErrorServerLog<PinTopicDetailDTO[]>(`getPinDetailsCountryProtobuf id=${country}`))
+            );
     }
 
     tryGetPinDetailsCountryFromCache(country: string): Promise<PinTopicDetailDTO[]> {
