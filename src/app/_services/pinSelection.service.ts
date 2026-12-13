@@ -65,7 +65,7 @@ export class PinSelectionService {
 
     loadData() {
         this.setDayOfWeek();
-        this.apiService.getPinsExtraInfo().subscribe(data => {
+        this.apiService.getPinsExtraInfoProtobuf().subscribe(data => {
             if (data == undefined) return;
             data.do.forEach(p => this.dayOpeningTimes[p.id] = p);
             data.po.forEach(p => this.pinOpeningTimesDTO[p.id] = p);

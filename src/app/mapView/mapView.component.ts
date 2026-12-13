@@ -49,7 +49,7 @@ export class MapViewComponent {
   ngOnInit() {
     this.pinSelectionService.loadData();
 
-    this.apiService.getGroups().subscribe(data => {
+    this.apiService.getGroupsProtobuf().subscribe(data => {
       this.groupService.setAllGroups(data);
     });
   }

@@ -5,7 +5,7 @@ import { TopicGroup, GMapsPin, IpAddressData, PinSummary, PinTopicDetailDTO, Gro
 import { catchError, map } from 'rxjs';
 import { EMPTY, Observable, of } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { decodePinDetailsProtobuf, decodePinsProtobuf } from './pin-protobuf';
+import { decodeGroupsProtobuf, decodePinDetailsProtobuf, decodePinsExtraInfoProtobuf, decodePinsProtobuf } from './pin-protobuf';
 
 @Injectable({ providedIn: 'root' })
 export class GlutenApiService {
@@ -170,9 +170,31 @@ export class GlutenApiService {
             .pipe(catchError(this.handleErrorServerLog<GroupData[]>(`getGroups`)));
     }
 
+    getGroupsProtobuf(): Observable<GroupData[]> {
+        return this.http.get(this.baseUrl + "/api/GroupsProtoBuf", {
+            ...this.httpOptions,
+            responseType: 'arraybuffer'
+        })
+            .pipe(
+                map(decodeGroupsProtobuf),
+                catchError(this.handleErrorServerLog<GroupData[]>(`getGroupsProtobuf`))
+            );
+    }
+
     getPinsExtraInfo(): Observable<PinExtraDTO> {
         return this.http.get<PinExtraDTO>(this.baseUrl + "/api/PinExtra", this.httpOptions)
             .pipe(catchError(this.handleErrorServerLog<PinExtraDTO>(`getPinExtra`)));
+    }
+
+    getPinsExtraInfoProtobuf(): Observable<PinExtraDTO> {
+        return this.http.get(this.baseUrl + "/api/PinExtraProtoBuf", {
+            ...this.httpOptions,
+            responseType: 'arraybuffer'
+        })
+            .pipe(
+                map(decodePinsExtraInfoProtobuf),
+                catchError(this.handleErrorServerLog<PinExtraDTO>(`getPinsExtraInfoProtobuf`))
+            );
     }
 
 }
