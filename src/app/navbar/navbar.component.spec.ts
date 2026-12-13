@@ -20,4 +20,10 @@ describe('NavbarComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should remove query parameters from the selected context', () => {
+    component.selectedContext = 'Brisbane?utm_source=chatgpt.com';
+
+    expect(component.context).toBe('Brisbane');
+  });
 });

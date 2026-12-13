@@ -10,9 +10,10 @@ import { Component, Input } from '@angular/core';
 export class NavbarComponent {
   context: string | undefined;
   @Input() set selectedContext(value: string | undefined) {
-    if (value?.startsWith('United States'))
+    const context = value?.split('?')[0];
+    if (context?.startsWith('United States'))
       this.context = 'United States';
     else
-      this.context = value;
+      this.context = context;
   }
 }

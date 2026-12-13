@@ -700,6 +700,35 @@ export class MapLeafletComponent implements OnInit, AfterViewInit, OnDestroy {
 
       return 0;
     });
+
+    let structuredDataScript = document.querySelector<HTMLScriptElement>('#map-pins-jsonld');
+    if (!structuredDataScript) {
+      structuredDataScript = document.createElement('script');
+      structuredDataScript.id = 'map-pins-jsonld';
+      structuredDataScript.type = 'application/ld+json';
+      document.head.appendChild(structuredDataScript);
+    }
+
+    structuredDataScript.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      itemListElement: this.pinsToExport.map((pin, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        item: {
+          '@type': 'Place',
+          name: pin.label,
+          ...(pin.description ? { description: pin.description } : {}),
+          ...(pin.mapsLink ? { url: pin.mapsLink } : {}),
+          geo: {
+            '@type': 'GeoCoordinates',
+            latitude: Number(pin.geoLatitude),
+            longitude: Number(pin.geoLongitude),
+          },
+          ...('address' in pin && pin.address ? { address: pin.address } : {}),
+        },
+      })),
+    });
   }
 
   // Triggered by map filters through app.component

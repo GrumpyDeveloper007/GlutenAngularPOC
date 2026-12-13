@@ -1,6 +1,6 @@
 <div class="App">
   <div class="city-container">
-    <div class="city-header">
+    <div *ngIf="!isLoading" class="city-header">
       <h1>Top {{restaurants.length}} Gluten-Free Restaurants in {{ cityName }}</h1>
       <p class="city-subtitle">Discover the best gluten-free dining options in {{ cityName }}</p>
       <a href="/">

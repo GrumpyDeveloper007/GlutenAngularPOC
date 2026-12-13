@@ -1,6 +1,6 @@
 import { Component, inject, Input, Renderer2 } from '@angular/core';
 import { Router, RouterOutlet, NavigationEnd } from '@angular/router';
-import { CommonModule } from '@angular/common';
+import { CommonModule, DOCUMENT } from '@angular/common';
 import { NavbarComponent } from "./navbar/navbar.component";
 import { Title, Meta } from '@angular/platform-browser';
 import { SiteApiService, GlutenApiService, GroupService } from './_services';
@@ -19,6 +19,7 @@ export class AppComponent {
   context: string | undefined;
   isCityRoute: boolean = false;
   private renderer = inject(Renderer2)
+  private document = inject(DOCUMENT);
 
   constructor(private titleService: Title,
     private metaService: Meta,
@@ -43,6 +44,7 @@ export class AppComponent {
   }
 
   ngOnInit() {
+
     this.siteApiService.loadCountryMeta().subscribe(data => {
       let country = this.siteApiService.getUrlCountry();
       let description = this.description;
